@@ -1,0 +1,5 @@
+{
+  "name": "public-ip-checker",
+  "private": true,
+  "scripts": { "test": "node tests/ranges.test.js" }
+}

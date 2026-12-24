@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!--
+  Renders Web Store screenshots (1280x800) from the real extension files with sample data.
+  Views: screenshot.html?view=match | nomatch | options   (see store/make-screenshots.sh)
+-->
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+    body { font-family: "Segoe UI", Arial, sans-serif; background: #eef1f5; }
+
+    /* Fake browser window */
+    .browser { position: absolute; inset: 40px 60px 40px 60px; background: #fff;
+               border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.18); overflow: hidden; }
+    .tabs { height: 38px; background: #dfe3e8; }
+    .toolbar { height: 46px; background: #f7f8fa; border-bottom: 1px solid #dadce0;
+               display: flex; align-items: center; padding: 0 14px; gap: 12px; }
+    .url { flex: 1; height: 30px; border-radius: 15px; background: #eceff1; padding: 0 14px;
+           display: flex; align-items: center; color: #555; font-size: 14px; }
+    .icon { position: relative; width: 28px; height: 28px; border-radius: 6px; background: #1a73e8;
+            color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+    .badge { position: absolute; right: -8px; bottom: -6px; color: #fff; font-size: 10px;
+             padding: 1px 4px; border-radius: 4px; font-family: Arial; }
+
+    /* Popup, positioned under the toolbar icon */
+    .popup { position: absolute; top: 92px; right: 20px; width: 260px; border-radius: 8px;
+             box-shadow: 0 4px 16px rgba(0,0,0,.25); overflow: hidden; }
+    .popup iframe, .page iframe { border: 0; width: 100%; height: 100%; background: #fff; }
+    .popup-body { font-family: monospace; padding: 12px; }
+    .popup-body #ip { font-size: 16px; word-break: break-all; }
+
+    .page { position: absolute; top: 84px; left: 0; right: 0; bottom: 0; padding: 10px 30px;
+            font-family: Arial; }
+    .row { display: flex; gap: 6px; margin-bottom: 6px; }
+    .row input { padding: 4px; }
+    .cidr { flex: 1; font-family: monospace; }
+    .desc { flex: 2; }
+    .invalid { border: 1px solid #d50000; background: #ffd7d7; }
+    .page-inner { max-width: 700px; }
+
+    .caption { position: absolute; left: 100px; bottom: 90px; width: 640px; }
+    .caption h1 { margin: 0 0 10px; font-size: 38px; color: #202124; }
+    .caption p { margin: 0; font-size: 20px; color: #5f6368; line-height: 1.4; }
+  </style>
+</head>
+<body>
+<div class="browser">
+  <div class="tabs"></div>
+  <div class="toolbar">
+    <div class="url" id="url">https://example.com</div>
+    <div class="icon">IP<span class="badge" id="badge"></span></div>
+  </div>
+  <div id="content"></div>
+</div>
+<div class="caption" id="caption"></div>
+
+<script>
+// Sample data used for every view.
+const SAMPLE_ENTRIES = {
+  ipv4: [{ cidr: "203.0.113.0/24", description: "Office VPN" },
+         { cidr: "198.51.100.0/22", description: "Home ISP" }],
+  ipv6: [{ cidr: "2001:db8::/32", description: "Office VPN (IPv6)" }],
+  asn:  [{ asn: "13335", description: "Cloudflare WARP" }],
+};
+const view = new URLSearchParams(location.search).get("view") || "match";
+const state = view === "nomatch"
+  ? { ip: "192.0.2.45", asn: "64500", match: false }
+  : { ip: "203.0.113.27", asn: "13335", match: true };
+
+// Minimal stand-in for chrome.storage so the real popup.js / options.js run unchanged.
+window.chrome = { storage: { local: {
+  get: async () => ({ ...state, rangeEntries: SAMPLE_ENTRIES }),
+  set: async () => {},
+} } };
+
+function load(src) {
+  const s = document.createElement("script");
+  s.src = src;
+  document.body.append(s);
+  return new Promise(r => (s.onload = r));
+}
+const content = document.getElementById("content");
+const caption = document.getElementById("caption");
+const badge = document.getElementById("badge");
+
+if (view === "options") {
+  document.getElementById("url").textContent = "chrome-extension://…/options.html";
+  badge.textContent = "203"; badge.style.background = "#00c853";
+  content.innerHTML = `<div class="page"><div class="page-inner">
+    <h2>Expected IP Ranges (CIDR)</h2>
+    <h3>IPv4</h3><div id="list-ipv4"></div><button id="add-ipv4">Add IPv4 range</button>
+    <h3>IPv6</h3><div id="list-ipv6"></div><button id="add-ipv6">Add IPv6 range</button>
+    <h3>ASN</h3><div id="list-asn"></div><button id="add-asn">Add ASN</button>
+    <p><button id="save">Save</button> <span id="status"></span></p></div></div>`;
+  load("../public_ip_trace/ranges.js").then(() => load("../public_ip_trace/options.js"));
+} else {
+  badge.textContent = state.ip.split(".")[0];
+  badge.style.background = state.match ? "#00c853" : "#d50000";
+  content.innerHTML = `<div class="popup"><div class="popup-body" id="pb">
+    <strong>Public IP:</strong><div id="ip">Loading...</div><div id="asn"></div></div></div>`;
+  load("../public_ip_trace/popup.js").then(() => setTimeout(() => {
+    // popup.js colours document.body; move that colour onto the popup box instead.
+    document.getElementById("pb").style.background = document.body.style.backgroundColor;
+    document.body.style.backgroundColor = "";
+  }, 50));
+  caption.innerHTML = state.match
+    ? "<h1>Know your connection at a glance</h1><p>Your public IP and ASN on the toolbar. Green means you're on an expected network.</p>"
+    : "<h1>Spot when you're off the VPN</h1><p>The badge turns red as soon as your IP and ASN don't match your list.</p>";
+}
+</script>
+</body>
+</html>

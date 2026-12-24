@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Public IP Checker",
+  "version": "2.2",
+  "description": "Shows your public IP and checks it against the IPv4/IPv6 ranges or ASNs you expect",
+  "permissions": ["alarms", "storage", "declarativeNetRequestWithHostAccess"],
+  "host_permissions": [
+    "https://cloudflare.com/*",
+    "https://speed.cloudflare.com/*",
+    "https://stat.ripe.net/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [{ "id": "speed_headers", "enabled": true, "path": "rules.json" }]
+  },
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "IP Info" },
+  "options_page": "options.html"
+}

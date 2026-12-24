@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Public IP Checker – Privacy Policy</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #202124; }
+    h1 { font-size: 28px; }
+    h2 { font-size: 20px; margin-top: 28px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #dadce0; padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #f1f3f4; }
+  </style>
+</head>
+<body>
+<h1>Public IP Checker – Privacy Policy</h1>
+<p><em>Last updated: December 24, 2026</em></p>
+
+<p>Public IP Checker is a browser extension that shows your current public IP address and ASN (the network
+operator's Autonomous System Number) and tells you whether they match the ranges and ASNs you have configured.
+This policy explains what data the extension handles and where it goes.</p>
+
+<h2>Data the extension handles</h2>
+<table>
+  <tr><th>Data</th><th>Why</th><th>Where it is kept</th></tr>
+  <tr><td>Your public IP address and ASN</td><td>To show them on the toolbar and check them against your list</td>
+      <td>Only on your device (<code>chrome.storage.local</code>), overwritten on every check</td></tr>
+  <tr><td>The IP ranges, ASNs and descriptions you enter</td><td>To decide whether the badge is green or red</td>
+      <td>Only on your device (<code>chrome.storage.local</code>)</td></tr>
+</table>
+<p>The extension does not collect browsing history, page content, personal identifiers, or any other data.
+It has no analytics, no tracking, no advertising, and no account or server of its own.</p>
+
+<h2>Third-party services</h2>
+<p>To learn your public IP address and ASN, the extension makes a request about once per minute to:</p>
+<ul>
+  <li><strong>Cloudflare</strong> – <code>speed.cloudflare.com/meta</code>, and <code>cloudflare.com/cdn-cgi/trace</code> as a fallback
+      (<a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>)</li>
+  <li><strong>RIPE NCC RIPEstat</strong> – <code>stat.ripe.net</code>, only if the Cloudflare lookup does not return an ASN; the request includes your IP address
+      (<a href="https://www.ripe.net/about-us/legal/ripe-ncc-privacy-statement/">RIPE NCC privacy statement</a>)</li>
+</ul>
+<p>Like any website, these services see your IP address and browser details when the request is made.
+Your configured ranges and ASNs are never sent to them or to anyone else.</p>
+
+<h2>Sharing and sale of data</h2>
+<p>No data is sold, shared, or transferred to anyone. Data is not used for any purpose other than the extension's
+single feature described above, and is not used to determine creditworthiness or for lending.</p>
+
+<h2>Removing your data</h2>
+<p>Uninstalling the extension deletes all data it stored. You can also delete individual entries on the options page.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the updated version will be posted at this address with a new "Last updated" date.</p>
+
+<h2>Contact</h2>
+<p>Questions: <a href="mailto:publiciptrace77@gmail.com">YOUR_EMAIL_HERE</a></p>
+</body>
+</html>

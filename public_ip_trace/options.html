@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>IP Settings</title>
+  <style>
+    body { font-family: Arial; padding: 15px; max-width: 700px; }
+    .row { display: flex; gap: 6px; margin-bottom: 6px; }
+    .row input { padding: 4px; }
+    .cidr { flex: 1; font-family: monospace; }
+    .desc { flex: 2; }
+    .invalid { border: 1px solid #d50000; background: #ffd7d7; }
+  </style>
+</head>
+<body>
+  <h2>Expected IP Ranges (CIDR)</h2>
+
+  <h3>IPv4</h3>
+  <div id="list-ipv4"></div>
+  <button id="add-ipv4">Add IPv4 range</button>
+
+  <h3>IPv6</h3>
+  <div id="list-ipv6"></div>
+  <button id="add-ipv6">Add IPv6 range</button>
+
+  <h3>ASN</h3>
+  <div id="list-asn"></div>
+  <button id="add-asn">Add ASN</button>
+
+  <p><button id="save">Save</button> <span id="status"></span></p>
+
+  <script src="ranges.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
